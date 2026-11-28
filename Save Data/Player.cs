@@ -17,6 +17,7 @@ public class Player : ScriptableObject
     [FormerlySerializedAs("totalSquads")] public List<Squad> squads;
     public List<UpgradeQuantity> upgrades;
     public List<UnitColours> units;
+    public List<Artifact> artifacts;
     public List<BattleStars> stars;
     public List<string> events;
     public int level, starsLeftover,

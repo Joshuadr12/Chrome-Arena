@@ -30,7 +30,7 @@ public class BattlePrep : MonoBehaviour
     List<string> squadsChosen = new List<string>(),
         allSquads = new List<string>();
     List<Unit> unitsFound = new List<Unit>();
-    List<ArtifactType> artifactsFound = new List<ArtifactType>();
+    List<Artifact> artifactsFound = new List<Artifact>();
 
     public void SetupMenu()
     {
@@ -76,16 +76,16 @@ public class BattlePrep : MonoBehaviour
         // Display the enemy artifacts.
         artifactsFound.Clear();
         foreach (Squad squad in Master.battleSelected.mustHaves)
-            foreach (ArtifactType artifact in squad.artifacts)
+            foreach (Artifact artifact in squad.artifacts)
                 if (!artifactsFound.Contains(artifact))
                     artifactsFound.Add(artifact);
         foreach (Squad squad in Master.battleSelected.extraSquads)
-            foreach (ArtifactType artifact in squad.artifacts)
+            foreach (Artifact artifact in squad.artifacts)
                 if (!artifactsFound.Contains(artifact))
                     artifactsFound.Add(artifact);
 
         index = 0;
-        foreach (ArtifactType artifact in Master.artifacts)
+        foreach (Artifact artifact in Master.artifacts)
             if
                 (artifactsFound.Contains(artifact)
                 && (index < artifactImages.Count))

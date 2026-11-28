@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Chrome Arena/Artifact")]
-public class ArtifactType : ScriptableObject
+public class Artifact : ScriptableObject
 {
     /// <summary>
     /// Represents a specific type of artifact for the player to use in battle. (Bow, Sword, etc.)
@@ -36,27 +36,5 @@ public class ArtifactType : ScriptableObject
         foreach (Unit unit in keywordUnits)
             result += $"{unit.KeywordDescription()}\n";
         return result.Trim();
-    }
-}
-
-[Serializable]
-public class Artifact
-{
-    public ArtifactType type;
-    public int uses = 5;
-
-    public Artifact(ArtifactType type, int uses)
-    {
-        this.type = type;
-        this.uses = uses;
-    }
-
-    public string GetDescription()
-    {
-        string result = $"{type.name}, costs {type.valuePerUse}A, {uses} use";
-        if (uses != 1)
-            result += "s";
-        result += $"\n{type.GetDescription(false)}";
-        return result;
     }
 }

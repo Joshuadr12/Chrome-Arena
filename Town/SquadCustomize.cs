@@ -21,6 +21,7 @@ public class SquadCustomize : MonoBehaviour
     [SerializeField] TMP_InputField nameInput;
     [SerializeField] TMP_Text artifactsText;
     [SerializeField] GameObject unitsMenu;
+    [SerializeField] RequirementSet artifactRequirements;
     [SerializeField] ScrollPanel artifactsPanel;
     [SerializeField] List<LineupCustomize> lineupButtons;
     [SerializeField] LineupCustomize noLineupButtons;
@@ -31,6 +32,8 @@ public class SquadCustomize : MonoBehaviour
     [SerializeField] TMP_Text unitText, keywordText;
 
     GameObject textBox;
+    Artifact a;
+    List<ArtifactButton> artifactButtons = new List<ArtifactButton>();
 
     // Start is called before the first frame update.
     void Start()
@@ -98,7 +101,7 @@ public class SquadCustomize : MonoBehaviour
     public static void UpdateArtifactDescriptions(ArtifactButton artifact)
     {
         unitDescription = artifact.GetDescription();
-        unitKeywords = artifact.artifact.type.KeywordDescription();
+        unitKeywords = artifact.artifact.KeywordDescription();
     }
 
     public void Drag(Unit unit)
@@ -134,24 +137,31 @@ public class SquadCustomize : MonoBehaviour
         nameInput.text = squadActive.squadName;
 
         // Artifacts
+        a = squadActive.artifacts.Count > 0
+            ? squadActive.artifacts[0]
+            : null;
         Master.CloseMenu(artifactsPanel.gameObject, unitsMenu);
         List<Artifact> artifacts
-            = Master.GetArtifacts(squadActive.colour);
+            = Master.data.artifacts;
         artifactsText.transform.parent.gameObject.SetActive
-            (artifacts.Count > 0);
-        if (artifacts.Count > 0)
+            (artifactRequirements.RequirementsMet());
+        if (artifactRequirements.RequirementsMet())
         {
             artifactsText.text = "View Artifacts";
-            List<GameObject> artifactButtons
+            artifactButtons.Clear();
+            List<GameObject> newButtons
                 = artifactsPanel.Populate(artifacts.Count);
             ArtifactButton newButton;
             for (int a = 0; a < artifacts.Count; a++)
             {
-                newButton = artifactButtons[a].GetComponent<ArtifactButton>();
+                newButton = newButtons[a].GetComponent<ArtifactButton>();
                 newButton.type = ArtifactButton.ButtonType.SquadCustomize;
                 newButton.manager = gameObject;
                 newButton.artifact = artifacts[a];
+                newButton.GetComponent<Button>().interactable
+                    = !squadActive.artifacts.Contains(newButton.artifact);
                 newButton.colour = squadActive.colour;
+                artifactButtons.Add(newButton);
             }
         }
 
@@ -194,11 +204,19 @@ public class SquadCustomize : MonoBehaviour
         }
     }
 
+    public void SelectArtifact(Artifact artifact)
+    {
+        a = artifact;
+        foreach (ArtifactButton button in artifactButtons)
+            button.GetComponent<Button>().interactable
+                = a != button.artifact;
+    }
+
     public int CheckValidity()
     {
         /// <summary>Returns an integer code based on the validity of the current squad setup.
         /// 0: The squad setup is valid.
-        /// 1: There are less than three lines in use.
+        /// 1: Less than three lines are in use.
         /// 2: Three or more lines are in use, but there is more than two of the same unit.</summary>
 
         Dictionary<Unit, int> unitQuantity = new Dictionary<Unit, int>();
@@ -279,6 +297,9 @@ public class SquadCustomize : MonoBehaviour
                     squadActive.units.Add(line.GenerateLine());*/
                 while (squadActive.units.Contains(null))
                     squadActive.units.Remove(null);
+                squadActive.artifacts.Clear();
+                if (a != null)
+                    squadActive.artifacts.Add(a);
                 Master.Save();
                 EndCustomize();
                 break;

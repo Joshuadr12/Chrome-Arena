@@ -28,7 +28,6 @@ public class ArtifactButton : MonoBehaviour
     public enum ButtonType
     {
         None,
-        Forge,
         SquadCustomize,
         Battle
     }
@@ -36,21 +35,14 @@ public class ArtifactButton : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        headerText.text = artifact.type.name;
-        image.sprite = artifact.type.sprite;
+        headerText.text = artifact.name;
+        image.sprite = artifact.sprite;
 
         switch (type)
         {
-            case ButtonType.Forge:
-                Master.OpenMenu(priceObject, requirementText.gameObject);
-                colorImage.color = Master.colours[colour].physicalColour;
-                colorText.text = price.ToString();
-                break;
             case ButtonType.SquadCustomize:
                 colour = SquadCustomize.squadActive.colour;
-                requirementText.text = $"{artifact.uses} use";
-                if (artifact.uses != 1)
-                    requirementText.text += "s";
+                requirementText.text = "";
                 break;
             case ButtonType.Battle:
                 colour = Battle.leftSide.colour;
@@ -70,18 +62,17 @@ public class ArtifactButton : MonoBehaviour
     {
         if (type == ButtonType.Battle)
         {
-            button.interactable = artifact.uses > 0
-                && cooldown <= 0
-                && Battle.leftArtifactPoints >= artifact.type.valuePerUse;
+            button.interactable = cooldown <= 0
+                && Battle.leftArtifactPoints >= artifact.valuePerUse;
 
-            if (Battle.leftArtifactPoints < artifact.type.valuePerUse)
+            if (Battle.leftArtifactPoints < artifact.valuePerUse)
             {
-                requirementText.text = $"{Battle.leftArtifactPoints}A / {artifact.type.valuePerUse}A";
+                requirementText.text = $"{Battle.leftArtifactPoints}A / {artifact.valuePerUse}A";
                 requirementText.color = Color.red;
             }
             else
             {
-                requirementText.text = $"{artifact.type.valuePerUse}A";
+                requirementText.text = $"{artifact.valuePerUse}A";
                 requirementText.color = Color.black;
             }
 
@@ -92,10 +83,6 @@ public class ArtifactButton : MonoBehaviour
     {
         switch (type)
         {
-            case ButtonType.Forge:
-                manager.GetComponent<ForgeManager>()
-                    .ArtifactHoverEnter(this);
-                break;
             case ButtonType.SquadCustomize:
                 manager.GetComponent<SquadCustomize>()
                     .UnitHoverEnter(this);
@@ -113,14 +100,6 @@ public class ArtifactButton : MonoBehaviour
     {
         switch (type)
         {
-            case ButtonType.Forge:
-                if (ForgeManager.artifactActive != null)
-                    manager.GetComponent<ForgeManager>()
-                        .ArtifactHoverEnter(ForgeManager.artifactActive);
-                else
-                    manager.GetComponent<ForgeManager>()
-                        .ArtifactHoverExit();
-                break;
             case ButtonType.SquadCustomize:
                 manager.GetComponent<SquadCustomize>()
                     .UnitHoverExit();
@@ -138,22 +117,19 @@ public class ArtifactButton : MonoBehaviour
     {
         switch (type)
         {
-            case ButtonType.Forge:
-                FindFirstObjectByType<ForgeManager>()
-                    .SelectArtifact(this);
+            case ButtonType.SquadCustomize:
+                manager.GetComponent<SquadCustomize>()
+                    .SelectArtifact(artifact);
                 break;
             case ButtonType.Battle:
                 manager.GetComponent<Battle>()
                     .TriggerAbilities
                     (Cause.CauseType.Artifact, null,
                     Battle.leftArtifact, index);
-                Battle.leftArtifactPoints -= artifact.type.valuePerUse;
-                artifact.uses--;
+                Battle.leftArtifactPoints -= artifact.valuePerUse;
                 cooldown = 3;
                 Master.OpenMenu(cooldownText.gameObject, infoObject);
-                cooldownText.text = artifact.uses <= 0
-                    ? "BROKEN"
-                    : cooldown.ToString();
+                cooldownText.text = cooldown.ToString();
                 HoverExit();
 
                 audioSource.Play();
@@ -166,19 +142,16 @@ public class ArtifactButton : MonoBehaviour
 
     public string GetDescription()
     {
-        string result = $"{colour.FirstCharacterToUpper()} {artifact.type.name}";
+        string result = $"{colour.FirstCharacterToUpper()} {artifact.name}";
         if (Master.data.events.Contains("first_purchase"))
-            result += $", {artifact.type.valuePerUse}A per use";
-        result += $", {artifact.uses} use";
-        if (artifact.uses != 1)
-            result += "s";
-        result += $"\n{artifact.type.GetDescription(false)}";
+            result += $", {artifact.valuePerUse}A per use";
+        result += $"\n{artifact.GetDescription(false)}";
         return result;
     }
 
     public void Cooldown()
     {
-        if (artifact.uses > 0 && cooldown > 0)
+        if (cooldown > 0)
         {
             cooldown--;
             if (cooldown <= 0)

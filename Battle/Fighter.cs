@@ -24,7 +24,7 @@ public class Fighter : UnitDisplay
     [HideInInspector] public bool retreated = false,
         hasPillaged = false;
     [HideInInspector] public bool isArtifact;
-    [HideInInspector] public ArtifactType hasArtifact;
+    [HideInInspector] public Artifact hasArtifact;
     [HideInInspector] public int artifactUsed = -1;
     [HideInInspector] public int cameraShake = 0;
     [HideInInspector] public Vector3 oldPos, newPos;

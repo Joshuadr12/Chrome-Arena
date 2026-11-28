@@ -166,7 +166,7 @@ public class Battle : MonoBehaviour
         leftArtifact.ChangeUnit(null, leftSide.colour, true);
         leftArtifact.abilities.Clear();
         artifactButtons.Clear();
-        List<Artifact> artifacts = Master.GetArtifacts(leftSide.colour);
+        List<Artifact> artifacts = leftSide.artifacts;
         foreach (GameObject newObject in artifactPanel.Populate(artifacts.Count))
             artifactButtons.Add(newObject.GetComponent<ArtifactButton>());
         for (int a = 0; a < artifacts.Count; a++)
@@ -175,7 +175,7 @@ public class Battle : MonoBehaviour
             artifactButtons[a].artifact = artifacts[a];
             artifactButtons[a].manager = gameObject;
             artifactButtons[a].index = a;
-            leftArtifact.AddAbility(artifacts[a].type.ability);
+            leftArtifact.AddAbility(artifacts[a].ability);
             leftArtifactPointText.gameObject.SetActive(true);
         }
         artifactAnimator.SetTrigger("scale");

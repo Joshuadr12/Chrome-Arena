@@ -55,12 +55,14 @@ public class Town : MonoBehaviour
     {
         obj.obj.SetActive(obj.requirements.RequirementsMet());
         if (obj.obj.name == justUpgraded)
-            Instantiate(buildingParticles, obj.obj.transform);
+            Instantiate(buildingParticles, obj.obj.transform)
+                .GetComponent<ParticleSystem>().Play();
     }
 
     public void CreateParticles(Transform location)
     {
-        Instantiate(buildingParticles, location.position, Quaternion.identity);
+        Instantiate(buildingParticles, location.position, Quaternion.identity)
+            .GetComponent<ParticleSystem>().Play();
     }
 }
 

@@ -17,6 +17,7 @@ public class PlayerData_0_3_5
     public List<SquadData> squads = new List<SquadData>();
     public Dictionary<string, int> upgrades = new Dictionary<string, int>();
     public Dictionary<string, List<string>> units = new Dictionary<string, List<string>>();
+    public List<string> artifacts = new List<string>();
     public Dictionary<string, int> stars = new Dictionary<string, int>();
     public List<string> events = new List<string>();
     public int level, starsLeftover,
@@ -45,6 +46,10 @@ public class PlayerData_0_3_5
         foreach (Player.UnitColours unit in player.units)
             units.Add(unit.unitName, unit.colours);
 
+        artifacts.Clear();
+        foreach (Artifact artifact in player.artifacts)
+            artifacts.Add(artifact.name);
+
         stars.Clear();
         foreach (Player.BattleStars star in player.stars)
             stars.Add(star.battleId, star.stars);
@@ -72,6 +77,8 @@ public class PlayerData_0_3_5
                     newLine.Add(unit.name);
                 squad.lines.Add(newLine);
             }
+            foreach (Artifact artifact in s.artifacts)
+                squad.artifacts.Add(artifact.name);
 
             squads.Add(squad);
         }

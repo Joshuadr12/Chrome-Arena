@@ -21,7 +21,7 @@ public class Master : MonoBehaviour
     public static Dictionary<string, Colour> colours = new Dictionary<string, Colour>();
     public static Dictionary<string, List<string>> colourSets = new Dictionary<string, List<string>>();
     public static Dictionary<string, List<Unit>> unitSets = new Dictionary<string, List<Unit>>();
-    public static List<ArtifactType> artifacts = new List<ArtifactType>();
+    public static List<Artifact> artifacts = new List<Artifact>();
     public static Dictionary<string, List<Upgrade>> upgrades = new Dictionary<string, List<Upgrade>>();
     public static List<Cause.CauseType> abilityCauses = new List<Cause.CauseType>();
     public static List<Effect.EffectType> abilityEffects = new List<Effect.EffectType>();
@@ -44,7 +44,7 @@ public class Master : MonoBehaviour
     [SerializeField] Colour[] colourSet;
     [SerializeField] ColourCollection[] colourCollections;
     [SerializeField] UnitCollection[] unitCollections;
-    [SerializeField] ArtifactType[] artifactSet;
+    [SerializeField] Artifact[] artifactSet;
     [SerializeField] UpgradeCollection[] upgradeCollections;
     [SerializeField, Tooltip("The order in which to activate simultaneous abilities based on their causes")] List<Cause.CauseType> causeOrder;
     [SerializeField, Tooltip("The order in which to activate simultaneous abilities based on their effects")] List<Effect.EffectType> effectOrder;
@@ -86,7 +86,7 @@ public class Master : MonoBehaviour
             }
 
             // Add given artifacts to the static list.
-            foreach (ArtifactType artifact in artifactSet)
+            foreach (Artifact artifact in artifactSet)
                 artifacts.Add(artifact);
 
             // Add given upgrade collections to the static list.
@@ -110,8 +110,8 @@ public class Master : MonoBehaviour
                 leftSquads.Clear();
                 for (int i = 0; i < 3; i++)
                 {
-                    Master.data.squads[i].startMoney = Master.battleSelected.squadSize;
-                    Master.leftSquads.Add(Master.data.squads[i]);
+                    data.squads[i].startMoney = battleSelected.squadSize;
+                    leftSquads.Add(data.squads[i]);
                 }
             }
 
@@ -165,6 +165,19 @@ public class Master : MonoBehaviour
             data.units.Add(new Player.UnitColours
                 (unit.Key, unit.Value));
 
+        data.artifacts.Clear();
+        foreach (string artifact in saveData.artifacts)
+        {
+            try
+            {
+                data.artifacts.Add(FindArtifact(artifact));
+            }
+            catch
+            {
+                Debug.LogWarning("Artifact not found.");
+            }
+        }
+
         data.stars.Clear();
         foreach (KeyValuePair<string, int> status in saveData.stars)
             data.stars.Add(new Player.BattleStars
@@ -182,7 +195,7 @@ public class Master : MonoBehaviour
         Squad squad;
         PlayerData_0_3_5.SquadData squadData;
         Line line;
-        List<ArtifactType> artifacts;
+        List<Artifact> artifacts;
         for (int s = 0; s < data.squads.Count; s++)
         {
             squad = data.squads[s];
@@ -205,7 +218,7 @@ public class Master : MonoBehaviour
                 squad.units.Add(line);
             }
 
-            artifacts = new List<ArtifactType>();
+            artifacts = new List<Artifact>();
             foreach (string a in squadData.artifacts)
             {
                 try
@@ -468,12 +481,6 @@ public class Master : MonoBehaviour
                 return colours.colours;
         return new List<string>();
     }
-    public static List<Artifact> GetArtifacts(string colour = "all")
-    {
-        //TODO: Change
-        List<Artifact> result = new List<Artifact>();
-        return result;
-    }
 
     public static Unit FindUnit(string name)
     {
@@ -485,9 +492,9 @@ public class Master : MonoBehaviour
         return null;
     }
 
-    public static ArtifactType FindArtifact(string name)
+    public static Artifact FindArtifact(string name)
     {
-        foreach (ArtifactType artifact in artifacts)
+        foreach (Artifact artifact in artifacts)
             if (artifact.name == name)
                 return artifact;
         Debug.LogWarning(name + " artifact not found.");
@@ -617,7 +624,6 @@ public class Colour
     public Material material;
     public bool whiteText, createPaint = true;
     public float red, yellow, blue;
-    //public List<Unit> playableUnits, extraUnits;
 
     public float Advantage(Colour other)
     {
@@ -731,8 +737,7 @@ public class RequirementSet
             BattleSelected,
             Upgrade,
             Level,
-            Rank,
-            Artifacts
+            Rank
         }
 
         public RequireType type;
@@ -785,8 +790,6 @@ public class RequirementSet
                     return Master.data.level >= scoreNeeded;
                 case RequireType.Rank:
                     return Master.data.TimesUpgraded("rank") >= scoreNeeded;
-                case RequireType.Artifacts:
-                    return Master.GetArtifacts().Count >= scoreNeeded;
                 default:
                     Debug.LogWarning($"Unknown requirement type: {type}");
                     return false;
