@@ -18,7 +18,7 @@ public class Squad : ScriptableObject
     public List<Artifact> artifacts;
 
     // Miscellaneous variables.
-    [HideInInspector] public int startMoney, paint = 0;
+    [HideInInspector] public int paint = 0;
 
     public bool CanSummon(int maxCount = 5)
     {

@@ -129,7 +129,7 @@ public class Battle : MonoBehaviour
         outcome = -2;
         cameraShake = 0;
         StarChallenges.tempScore.Reset();
-        leftSide.paint = leftSide.startMoney;
+        leftSide.paint = Master.GetSquadSize();
         if (!Master.FinishedTutorial())
             leftSide.paint += leftSide.paint / 5;
         rightPaintInit = rightSide.paint;

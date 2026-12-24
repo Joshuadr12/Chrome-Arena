@@ -29,7 +29,7 @@ public class SquadSelect : MonoBehaviour
     [Header("Battle Results")]
     [SerializeField] GameObject retreatWarning;
     [SerializeField] Image resultsPanel;
-    [SerializeField] GameObject resultsWindow, resultsBody;
+    [SerializeField] GameObject resultsWindow, continueButton;
     [SerializeField] protected TMP_Text resultsText;
     [SerializeField] AudioSource resultsAudio;
     [SerializeField] AudioClip winSound, failSound, bronzeSound, goldSound, levelSound;
@@ -79,12 +79,9 @@ public class SquadSelect : MonoBehaviour
 
         // Button colors, text, and resources
         foreach (SquadStatus squad in leftSquads)
-        {
             squad.button.UpdateSquad(squad.squad);
-        }
         foreach (SquadStatus squad in rightSquads)
             squad.button.UpdateSquad(squad.squad);
-        Master.Save();
 
         Master.RefreshMusic(Master.battleSelected.settings.music);
         StarChallenges.totalScore.Reset();
@@ -108,7 +105,7 @@ public class SquadSelect : MonoBehaviour
                     leftChoice = null;
                     PlaySound(cancelAudio);
                 }
-                else if (resultsBody.activeSelf)
+                else if (continueButton.activeSelf)
                     Leave();
                 else if (!gameOver)
                     retreatWarning.SetActive(!retreatWarning.activeSelf);
@@ -496,15 +493,7 @@ public class SquadSelect : MonoBehaviour
             starLossText.SetActive(true);
         }
 
-        // Color Salvaged
-        for (int i = 0; i < resourceQuantities.Count; i++)
-            Master.RenderResourceQuantity(resourceQuantities[i],
-                leftSquads[i].squad.colour,
-                leftSquads[i].outcome == 0
-                ? leftSquads[i].squad.startMoney / 2
-                : Math.Min(leftSquads[i].squad.paint, leftSquads[i].squad.startMoney));
-        resultsBody.SetActive(true);
-
+        continueButton.SetActive(true);
         levelProgress = newLevel[1] / (float)(newLevel[0] / 10 + 2);
         levelMeter.value = levelProgress;
     }

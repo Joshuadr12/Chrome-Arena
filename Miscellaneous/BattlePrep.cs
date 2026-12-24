@@ -11,11 +11,16 @@ public class BattlePrep : MonoBehaviour
     /// Manages the battle prep menu when choosing squads for a battle.
     /// </summary>
 
+    // Public static variables
+    public static bool unfairMode = false;
+
     // Serialized variables for the editor.
     [SerializeField] List<Image> starHeader;
+    [SerializeField] TMP_Text rulesText;
     [SerializeField] List<TMP_Dropdown> squadChoices;
-    [SerializeField, Tooltip("The parent object of the squad size settings.")] Transform squadSizeList;
     [SerializeField, Tooltip("Do not include the first star; it is always FREE.")] List<TMP_Text> starRequirements;
+    [SerializeField] Toggle unfairToggle;
+    [SerializeField] TMP_Text unfairAmount;
     [SerializeField] Button attackButton;
     [SerializeField] TMP_Text levelTitle;
     [SerializeField] List<UnitDisplay> enemyImages;
@@ -26,7 +31,6 @@ public class BattlePrep : MonoBehaviour
     // Miscellaneous variables.
     int index;
     SortingGroup displaySprite;
-    List<int> squadAmounts = new List<int>();
     List<string> squadsChosen = new List<string>(),
         allSquads = new List<string>();
     List<Unit> unitsFound = new List<Unit>();
@@ -35,6 +39,10 @@ public class BattlePrep : MonoBehaviour
     public void SetupMenu()
     {
         /// <summary>Generate the battle prep menu in accordance with the selected level.</summary>
+
+        rulesText.text = $"Squad Size: ${Master.battleSelected.squadSize}";
+        unfairMode = false;
+        unfairAmount.text = $"${Master.battleSelected.unfairSquadSize}";
 
         // Configure the squad dropdowns.
         allSquads.Clear();
@@ -123,16 +131,7 @@ public class BattlePrep : MonoBehaviour
 
     void RenderSquads()
     {
-        Master.RenderSquadDropdowns(squadChoices, squadsChosen, squadAmounts);
-
-        attackButton.interactable = true;
-        TMP_Text[] squadAmountText = squadSizeList.GetComponentsInChildren<TMP_Text>();
-        for (int i = 0; i < squadAmountText.Length; i++)
-        {
-            squadAmountText[i].text = squadAmounts[i].ToString();
-            if (squadAmounts[i] <= 0)
-                attackButton.interactable = false;
-        }
+        Master.RenderSquadDropdowns(squadChoices, squadsChosen);
     }
 
     public void MakeChoice(int choiceIndex)
@@ -143,20 +142,6 @@ public class BattlePrep : MonoBehaviour
         TMP_Dropdown dropdown = squadChoices[choiceIndex];
         squadsChosen[choiceIndex] = dropdown.captionText.text;
         RenderSquads();
-    }
-
-    public void IncreaseSquadSize(int index)
-    {
-        squadAmounts[index] += 10;
-        RenderSquads();
-    }
-    public void DecreaseSquadSize(int index)
-    {
-        if (squadAmounts[index] > 10)
-        {
-            squadAmounts[index] = Mathf.CeilToInt((float)(squadAmounts[index] - 10) / 10) * 10;
-            RenderSquads();
-        }
     }
 
     void FindEnemies(List<Squad> squads)
@@ -179,16 +164,8 @@ public class BattlePrep : MonoBehaviour
                 Master.leftSquads.Add(s);
 
         // Check for fair and unfair stars.
-        SquadSelect.fairStars = 2;
-        foreach (int amount in squadAmounts)
-        {
-            if (amount > Master.battleSelected.squadSize
-                && SquadSelect.fairStars > 0)
-                SquadSelect.fairStars = 0;
-            else if (amount > Master.battleSelected.unfairSquadSize
-                && SquadSelect.fairStars > 1)
-                SquadSelect.fairStars = 1;
-        }
+        unfairMode = unfairToggle.isOn;
+        SquadSelect.fairStars = unfairMode ? 2 : 1;
 
         StartCoroutine(Master.GotoScene("Battle"));
     }

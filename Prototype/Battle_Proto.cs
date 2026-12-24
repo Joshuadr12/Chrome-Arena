@@ -34,7 +34,7 @@ public class Battle_Proto : Battle
     {
         inBattle = true;
         outcome = -2;
-        leftSide.paint = leftSide.startMoney;
+        leftSide.paint = Master.GetSquadSize();
         leftSide.paint += leftSide.paint / 5;
         rightPaintInit = rightSide.paint;
 

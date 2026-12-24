@@ -43,7 +43,7 @@ public class BattleSelect : MonoBehaviour
 
         Master.battleSelected = battle;
 
-        // When the battle is a tutorial.
+        // Skip Battle Prep if the battle is a tutorial.
         if (Master.FinishedTutorial("basic_3"))
         {
             Master.OpenMenu(battlePrepMenu, buttons);
@@ -53,11 +53,9 @@ public class BattleSelect : MonoBehaviour
         {
             Master.leftSquads.Clear();
             for (int i = 0; i < 3; i++)
-            {
-                Master.data.squads[i].startMoney = Master.battleSelected.squadSize;
                 Master.leftSquads.Add(Master.data.squads[i]);
-            }
             SquadSelect.fairStars = 1;
+            BattlePrep.unfairMode = false;
             StartCoroutine(Master.GotoScene("Battle"));
         }
     }

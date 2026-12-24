@@ -109,10 +109,7 @@ public class Master : MonoBehaviour
                 battleSelected = defaultBattle;
                 leftSquads.Clear();
                 for (int i = 0; i < 3; i++)
-                {
-                    data.squads[i].startMoney = battleSelected.squadSize;
                     leftSquads.Add(data.squads[i]);
-                }
             }
 
             abilityCauses = causeOrder;
@@ -358,8 +355,7 @@ public class Master : MonoBehaviour
 
     public static void RenderSquadDropdowns
         (List<TMP_Dropdown> dropdowns,
-        List<string> squadsChosen,
-        List<int> squadAmounts = null)
+        List<string> squadsChosen)
     {
         /// <summary>Update the squad dropdowns and their options according to the chosen squads, and update their sizes.</summary>
 
@@ -387,19 +383,14 @@ public class Master : MonoBehaviour
                 .squads[squadNames.IndexOf(squadsChosen[drop])];
             dropdown.GetComponent<Image>().color = colours[squad.colour]
                 .physicalColour;
-            if (squadAmounts != null)
-            {
-                if (squadAmounts.Count <= 0)
-                    for (int i = 0; i < squadsChosen.Count; i++)
-                        squadAmounts.Add(battleSelected.squadSize);
-                /*foreach (Player.ResourceQuantity resource in data.resources)
-                    if (resource.colour == squad.colour)
-                        squadAmounts[drop] = Math.Min
-                            (resource.quantity,
-                            squadAmounts[drop]);*/
-                squad.startMoney = squadAmounts[drop];
-            }
         }
+    }
+
+    public static int GetSquadSize(bool allowUnfair = true)
+    {
+        return (allowUnfair && BattlePrep.unfairMode)
+            ? battleSelected.unfairSquadSize
+            : battleSelected.squadSize;
     }
 
     public static float AnimationCurve

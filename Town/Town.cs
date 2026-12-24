@@ -37,7 +37,7 @@ public class Town : MonoBehaviour
 
     public void RenderResources(string justUpgraded = "")
     {
-        /// <summary>Update the conditionally active buttons.</summary>
+        /// <summary>Update the conditionally active buttons, and update the player's level and points.</summary>
         /// <param name="justUpgraded">If a new building was just built, enter the upgrade ID to create particle effects at the building.</param>
 
         levelAndPoints.text = $"Level {Master.data.level}\n{Master.data.upgradePoints} upgrade point";
