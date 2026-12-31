@@ -20,7 +20,8 @@ public class Battle : MonoBehaviour
         turnTriggers = new List<Trigger>();
     public static Squad leftSide, rightSide;
     public static Fighter leftArtifact, rightArtifact;
-    public static int leftArtifactPoints, rightArtifactPoints;
+    public static int leftForgeCounters, rightForgeCounters;
+    public static List<ArtifactUse> artifactUses = new List<ArtifactUse>();
     public static int bountyAbilities = 0, bountiesGone = 0;
     public static float cameraShake;
 
@@ -43,7 +44,7 @@ public class Battle : MonoBehaviour
     [SerializeField] List<DialogueEvent> events;
     [FormerlySerializedAs("leftMoney"), SerializeField] protected TMP_Text leftPaintText;
     [FormerlySerializedAs("rightMoney"), SerializeField] protected TMP_Text rightPaintText;
-    [SerializeField] TMP_Text leftArtifactPointText;
+    [SerializeField, FormerlySerializedAs("leftArtifactPointText")] TMP_Text forgeCounterText;
     [SerializeField] TMP_Text artifactDesc;
     [SerializeField] ScrollPanel artifactPanel;
     [SerializeField] GameObject abilityDesc;
@@ -101,7 +102,7 @@ public class Battle : MonoBehaviour
 
             artifactAnimator.speed = Master.data.battleSpeed;
             if (artifactButtons.Count > 0)
-                leftArtifactPointText.text = $"{leftArtifactPoints}A";
+                forgeCounterText.text = $"{leftForgeCounters}F";
 
             // Shake the camera.
             totalShake = Mathf.Max(totalShake, cameraShake);
@@ -121,6 +122,74 @@ public class Battle : MonoBehaviour
             else
                 totalShake = 0;
         }
+    }
+
+    public void UseRightArtifact(ArtifactUse artifact)
+    {
+        if (artifact.uses > 0
+            && artifact.cooldown <= 0
+            && rightForgeCounters >= artifact.artifact.valuePerUse)
+        {
+            TriggerAbilities
+                (Cause.CauseType.Artifact, null, rightArtifact, artifact.abilityIndex);
+            artifact.uses--;
+            artifact.cooldown = 3;
+            rightForgeCounters -= artifact.artifact.valuePerUse;
+        }
+    }
+
+    public void ArtifactAI()
+    {
+        /// <summary>
+        /// Determine how many times for the opponent to use each artifact for each of their squads.
+        /// </summary>
+
+        int tempCounters = Master.battleSelected.forgeCounters;
+        List<ArtifactUse> tempArtifacts = new List<ArtifactUse>();
+
+        // Distribute the given counters among the listed artifacts.
+        void Distribute(int counters, List<ArtifactUse> artifacts)
+        {
+            while (counters > 0)
+            {
+                tempArtifacts.Clear();
+                foreach (ArtifactUse a in artifacts)
+                    if (a.artifact.valuePerUse <= counters)
+                        tempArtifacts.Add(a);
+                if (tempArtifacts.Count == 0)
+                    counters = 0;
+                else
+                {
+                    print(tempArtifacts.Count);
+                    ArtifactUse artifact = tempArtifacts
+                        [UnityEngine.Random.Range(0, tempArtifacts.Count)];
+                    artifact.uses++;
+                    counters -= artifact.artifact.valuePerUse;
+                    tempCounters -= artifact.artifact.valuePerUse;
+                }
+            }
+        }
+
+        artifactUses.Clear();
+        foreach (SquadStatus squad in squadSelect.rightSquads)
+            foreach (Artifact a in squad.squad.artifacts)
+                artifactUses.Add(new ArtifactUse(squad.squad, a));
+
+        // Distribute forge counters evenly between each squad if applicable.
+        if (UnityEngine.Random.value > Master.battleSelected.crazyArtifacts)
+        {
+            int countersPerSquad = tempCounters / squadSelect.rightSquads.Count;
+            List<ArtifactUse> squadArtifacts = new List<ArtifactUse>();
+            foreach (SquadStatus squad in squadSelect.rightSquads)
+            {
+                squadArtifacts.Clear();
+                foreach (ArtifactUse a in artifactUses)
+                    if (a.squad == squad.squad)
+                        squadArtifacts.Add(a);
+                Distribute(countersPerSquad, squadArtifacts);
+            }
+        }
+        Distribute(tempCounters, artifactUses);
     }
 
     public void StartBattle()
@@ -162,7 +231,6 @@ public class Battle : MonoBehaviour
         }
 
         // Artifact buttons
-        leftArtifactPoints = 10;
         leftArtifact.ChangeUnit(null, leftSide.colour, true);
         leftArtifact.abilities.Clear();
         artifactButtons.Clear();
@@ -176,26 +244,22 @@ public class Battle : MonoBehaviour
             artifactButtons[a].manager = gameObject;
             artifactButtons[a].index = a;
             leftArtifact.AddAbility(artifacts[a].ability);
-            leftArtifactPointText.gameObject.SetActive(true);
+            forgeCounterText.gameObject.SetActive(true);
         }
         artifactAnimator.SetTrigger("scale");
 
         // Enemy artifacts
-        rightArtifactPoints = 10;
+        int index = 0;
         rightArtifact.ChangeUnit(null, rightSide.colour, true);
         rightArtifact.abilities.Clear();
-        enemyCooldowns.Clear();
-        for (int a = 0; a < rightSide.artifacts.Count; a++)
+        foreach (ArtifactUse use in artifactUses)
         {
-            enemyCooldowns.Add(0);
-            rightArtifact.AddAbility(rightSide.artifacts[a].ability);
-            if (rightSide.artifacts[a].valuePerUse
-                <= rightArtifactPoints)
+            if (use.squad == rightSide)
             {
-                TriggerAbilities
-                    (Cause.CauseType.Artifact, null, rightArtifact, a);
-                rightArtifactPoints -= rightSide.artifacts[a].valuePerUse;
-                enemyCooldowns[a] = 3;
+                rightArtifact.AddAbility(use.artifact.ability);
+                use.cooldown = 0;
+                use.abilityIndex = index++;
+                UseRightArtifact(use);
             }
         }
 
@@ -1239,24 +1303,15 @@ public class Battle : MonoBehaviour
         /// that the fighters may have, among other things.</summary>
 
         // Refresh artifacts.
-        leftArtifactPoints++;
         foreach (ArtifactButton button in artifactButtons)
             button.Cooldown();
 
-        rightArtifactPoints++;
-        for (int a = 0; a < enemyCooldowns.Count; a++)
-        {
-            enemyCooldowns[a]--;
-            if (enemyCooldowns[a] <= 0
-                && rightSide.artifacts[a].valuePerUse
-                <= rightArtifactPoints)
+        foreach (ArtifactUse use in artifactUses)
+            if (use.squad == rightSide)
             {
-                TriggerAbilities
-                    (Cause.CauseType.Artifact, null, rightArtifact, a);
-                rightArtifactPoints -= rightSide.artifacts[a].valuePerUse;
-                enemyCooldowns[a] = 3;
+                use.cooldown--;
+                UseRightArtifact(use);
             }
-        }
 
         // Reset fighters' hasCombo values.
         foreach (Fighter f in AllFighters())
@@ -1599,5 +1654,25 @@ public class Location
         if (isLeft)
             return $"Left, {lane}-{index}";
         return $"Right, {lane}-{index}";
+    }
+}
+
+public class ArtifactUse
+{
+    /// <summary>
+    /// Represents an artifact owned by a specific enemy squad, along with its uses.
+    /// </summary>
+
+    public Squad squad;
+    public Artifact artifact;
+    public int uses, cooldown, abilityIndex;
+
+    public ArtifactUse(Squad squad, Artifact artifact)
+    {
+        this.squad = squad;
+        this.artifact = artifact;
+        uses = 0;
+        cooldown = 0;
+        abilityIndex = -1;
     }
 }

@@ -19,12 +19,14 @@ public class BattleLevel : ScriptableObject
     public RequirementSet requirements;
     [Header("Difficulty and Stars")]
     [Tooltip("The amount of money to assign to each squad, including the must-haves and the extras")] public int squadSize;
-    [Tooltip("The maximum player squad size for the Unfair Star")] public int unfairSquadSize;
+    [Tooltip("The player's squad size in Unfair Mode")] public int unfairSquadSize;
+    public int forgeCounters;
     public StarChallenges starChallenges;
     [Header("Squads")]
     [Tooltip("The enemy squads to be used necessarily")] public List<Squad> mustHaves;
     [Tooltip("The enemy squads to be chosen at random after the must-haves")] public List<Squad> extraSquads;
-    [Header("Miscellaneous")]
+    [Header("Miscellaneous"), Range(0, 1), Tooltip("The probability of the enemy spending forge counters randomly instead of distributing them evenly")]
+    public float crazyArtifacts;
     public BattleSettings settings;
 
     // TODO: Replace constant 3 after adding rounds variable

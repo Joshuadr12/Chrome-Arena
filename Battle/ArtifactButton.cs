@@ -63,16 +63,16 @@ public class ArtifactButton : MonoBehaviour
         if (type == ButtonType.Battle)
         {
             button.interactable = cooldown <= 0
-                && Battle.leftArtifactPoints >= artifact.valuePerUse;
+                && Battle.leftForgeCounters >= artifact.valuePerUse;
 
-            if (Battle.leftArtifactPoints < artifact.valuePerUse)
+            if (Battle.leftForgeCounters < artifact.valuePerUse)
             {
-                requirementText.text = $"{Battle.leftArtifactPoints}A / {artifact.valuePerUse}A";
+                requirementText.text = $"{Battle.leftForgeCounters}F / {artifact.valuePerUse}F";
                 requirementText.color = Color.red;
             }
             else
             {
-                requirementText.text = $"{artifact.valuePerUse}A";
+                requirementText.text = $"{artifact.valuePerUse}F";
                 requirementText.color = Color.black;
             }
 
@@ -126,7 +126,7 @@ public class ArtifactButton : MonoBehaviour
                     .TriggerAbilities
                     (Cause.CauseType.Artifact, null,
                     Battle.leftArtifact, index);
-                Battle.leftArtifactPoints -= artifact.valuePerUse;
+                Battle.leftForgeCounters -= artifact.valuePerUse;
                 cooldown = 3;
                 Master.OpenMenu(cooldownText.gameObject, infoObject);
                 cooldownText.text = cooldown.ToString();

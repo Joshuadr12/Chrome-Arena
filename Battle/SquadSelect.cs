@@ -12,7 +12,7 @@ public class SquadSelect : MonoBehaviour
     /// </summary>
 
     // Global variables.
-    public static bool began = false, artifactTutorial = true;
+    public static bool began = false;
     public static int roundsDone, fairStars;
 
     // Serialized variables for the editor.
@@ -76,6 +76,9 @@ public class SquadSelect : MonoBehaviour
 
         roundsDone = 0;
         began = true;
+        Battle.leftForgeCounters = Master.battleSelected.forgeCounters;
+        Battle.rightForgeCounters = Master.battleSelected.forgeCounters;
+        battle.ArtifactAI();
 
         // Button colors, text, and resources
         foreach (SquadStatus squad in leftSquads)

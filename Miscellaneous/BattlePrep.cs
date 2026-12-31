@@ -11,7 +11,7 @@ public class BattlePrep : MonoBehaviour
     /// Manages the battle prep menu when choosing squads for a battle.
     /// </summary>
 
-    // Public static variables
+    // Global variables.
     public static bool unfairMode = false;
 
     // Serialized variables for the editor.
@@ -40,7 +40,7 @@ public class BattlePrep : MonoBehaviour
     {
         /// <summary>Generate the battle prep menu in accordance with the selected level.</summary>
 
-        rulesText.text = $"Squad Size: ${Master.battleSelected.squadSize}";
+        rulesText.text = $"Squad Size: ${Master.battleSelected.squadSize}\n{Master.battleSelected.forgeCounters} forge counters";
         unfairMode = false;
         unfairAmount.text = $"${Master.battleSelected.unfairSquadSize}";
 
